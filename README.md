@@ -10,8 +10,8 @@ handwriting is never uploaded.
 | Model | Parameters | File | Status | Release |
 |---|---:|---:|---|---|
 | **Tiny** | 6.5 M | 6.8 MB | Available (also built into the app) | [`tiny-v1`](../../releases/tag/tiny-v1) |
-| **Small** | 20 M | 20.6 MB | Available | [`small-v1`](../../releases/tag/small-v1) |
-| **Medium** | 38 M | about 39 MB | Training | coming |
+| **Small** | 20 M | 20.6 MB | Available | [`small-v2`](../../releases/tag/small-v2) (earlier: [`small-v1`](../../releases/tag/small-v1)) |
+| **Medium** | 38 M | about 39 MB | Trained, not released: no better than Small on calculator handwriting | — |
 | **Large** | 60 M | about 60 MB | Planned | coming |
 
 Larger models read more accurately but take longer on the phone. Each release holds the model file (`<name>.bin`) and
@@ -23,16 +23,23 @@ model becomes selectable in the app only after it has been tested with it, whate
 Scores come from the app's own recognition pipeline: tilt levelling, the calculator's symbols, and a beam search when
 unsure. "Same result" counts a reading as right when it calculates to the same value as the true expression.
 
-| Model | MathWriting test, calculator-like (222) | MathWriting valid, calculator-like (397) | Composed calculator expressions (2,000) |
-|---|---:|---:|---:|
-| Tiny | 76.1 % | 76.3 % | 88.1 % |
-| Small | 78.4 % | 81.1 % | 89.7 % |
+| Model | MathWriting test, calculator-like (222) | MathWriting valid, calculator-like (397) | Composed calculator expressions (2,000) | MathWriting test, all maths (7,644, exact) |
+|---|---:|---:|---:|---:|
+| Tiny | 76.1 % | 76.3 % | 88.1 % | 44.6 % |
+| Small v1 | 78.4 % | 81.1 % | 89.7 % | 51.4 % |
+| Small v2 | 79.3 % | 81.9 % | 97.8 % | 54.9 % |
 
 - **MathWriting sets:** expressions written by people that use only calculator notation. Per MathWriting's own notes,
   its validation and test sets are only partly by writers absent from training.
 - **Composed set:** calculator expressions assembled from handwritten symbols of writers held out of training.
 - **Misses:** about a third of the misses on the MathWriting sets are labels in notation a calculator does not use
-  (thousands separators, unbalanced brackets, fragments).
+  (thousands separators, unbalanced brackets, fragments). Of the rest, many inks can't be read reliably even by a
+  person, or don't match their label (for example √32 written for √31).
+- **Seen in training:** 194 of the 397 validation expressions also appear, written by other people, in MathWriting's
+  training set. Scores on those overstate how a model reads expressions it has never seen.
+- **The last column** counts exact LaTeX over all of MathWriting's test set, not only calculator-like expressions.
+- **Speed:** on a POCO F3, a 12-symbol expression takes about 0.6 s with Tiny, 1.0 s with Small v1 and 1.2 s with
+  Small v2, which draws symbols larger.
 
 ## The models
 
@@ -45,13 +52,19 @@ All models share one design:
 | Model | Decoder | Encoder (DenseNet) | Training |
 |---|---|---|---|
 | Tiny | 3 layers, width 256, 8 heads, feed-forward 1024 | growth 24, 16 layers per block | 8 epochs |
-| Small | 6 layers, width 384, 8 heads, feed-forward 1536 | growth 32, 16 layers per block | 8 epochs; the last three checkpoints averaged |
-| Medium (training) | 6 layers, width 512, 8 heads, feed-forward 2048 | growth 40, 20 layers per block | 8 epochs, in progress |
+| Small v1 | 6 layers, width 384, 8 heads, feed-forward 1536 | growth 32, 16 layers per block | 8 epochs; the last three checkpoints averaged |
+| Small v2 | as Small v1 | as Small v1 | 16 epochs; symbols drawn at 32 px instead of 24; averaged (EMA) weights |
+| Medium (not released) | 6 layers, width 512, 8 heads, feed-forward 2048 | growth 40, 20 layers per block | 8 epochs |
 
-They are trained (or will be) on the same data:
+They are trained on the same data:
 - MathWriting's human-written training set;
 - MathWriting's synthetic set;
 - calculator expressions composed from single handwritten symbols (see Credits).
+
+**Small v2's composed expressions** add leading minus signs, `/`, equations, powers of π and e, negative exponents,
+root indices and absolute values. They match the length of real calculator input and keep one writer per expression.
+It was also trained without about 400 of MathWriting's training expressions, kept back to measure it on expressions
+it has never seen.
 
 ## Licence
 
@@ -81,3 +94,4 @@ The models are trained with data from:
 |---|---|---:|---|
 | `tiny-v1` | `tiny.bin` | 6,754,555 | `629ef469da4b4a65ce1ba630f1d6cef067446f3bd4986f7713e3dbd1a962b265` |
 | `small-v1` | `small.bin` | 20,583,451 | `64bc34ae95f0330a178f52039cfaa0636d7787c1d2b8ec4ae25446d3bf9e61c7` |
+| `small-v2` | `small.bin` | 20,583,469 | `53f361041cff75ac92dd6e2791b074753a84e8762304aa92bbb32d880f34e8bd` |
