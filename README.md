@@ -11,7 +11,7 @@ handwriting is never uploaded.
 |---|---:|---:|---|---|
 | **Tiny** | 6.5 M | 6.8 MB | Available (also built into the app) | [`tiny-v1`](../../releases/tag/tiny-v1) |
 | **Small** | 20 M | 20.6 MB | Available | [`small-v2`](../../releases/tag/small-v2) (earlier: [`small-v1`](../../releases/tag/small-v1)) |
-| **Medium** | 38 M | about 39 MB | Trained, not released: no better than Small on calculator handwriting | — |
+| **Medium** | 38 M | about 39 MB | Trained, not released yet | coming |
 | **Large** | 60 M | about 60 MB | Planned | coming |
 
 Larger models read more accurately but take longer on the phone. Each release holds the model file (`<name>.bin`) and
@@ -33,10 +33,9 @@ unsure. "Same result" counts a reading as right when it calculates to the same v
   its validation and test sets are only partly by writers absent from training.
 - **Composed set:** calculator expressions assembled from handwritten symbols of writers held out of training.
 - **Misses:** about a third of the misses on the MathWriting sets are labels in notation a calculator does not use
-  (thousands separators, unbalanced brackets, fragments). Of the rest, many inks can't be read reliably even by a
+  (thousands separators, unbalanced brackets, fragments). Of the rest, some inks can't be read reliably even by a
   person, or don't match their label (for example √32 written for √31).
-- **Seen in training:** 194 of the 397 validation expressions also appear, written by other people, in MathWriting's
-  training set. Scores on those overstate how a model reads expressions it has never seen.
+- **Seen in training:** 194 of the 397 validation expressions also appear in MathWriting's training set. Scores on those overstate how a model reads expressions it has never seen.
 - **The last column** counts exact LaTeX over all of MathWriting's test set, not only calculator-like expressions.
 - **Speed:** on a POCO F3, a 12-symbol expression takes about 0.6 s with Tiny, 1.0 s with Small v1 and 1.2 s with
   Small v2, which draws symbols larger.
@@ -54,7 +53,7 @@ All models share one design:
 | Tiny | 3 layers, width 256, 8 heads, feed-forward 1024 | growth 24, 16 layers per block | 8 epochs |
 | Small v1 | 6 layers, width 384, 8 heads, feed-forward 1536 | growth 32, 16 layers per block | 8 epochs; the last three checkpoints averaged |
 | Small v2 | as Small v1 | as Small v1 | 16 epochs; symbols drawn at 32 px instead of 24; averaged (EMA) weights |
-| Medium (not released) | 6 layers, width 512, 8 heads, feed-forward 2048 | growth 40, 20 layers per block | 8 epochs |
+| Medium (not released yet) | 6 layers, width 512, 8 heads, feed-forward 2048 | growth 40, 20 layers per block | 8 epochs |
 
 They are trained on the same data:
 - MathWriting's human-written training set;
