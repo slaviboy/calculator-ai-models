@@ -9,7 +9,7 @@ handwriting is never uploaded.
 
 | Model | Parameters | File | Status | Release |
 |---|---:|---:|---|---|
-| **Tiny** | 6.5 M | 6.8 MB | Available (v1 is built into the app) | [`tiny-v2`](../../releases/tag/tiny-v2) (earlier: [`tiny-v1`](../../releases/tag/tiny-v1)) |
+| **Tiny** | 6.5 M | 6.8 MB | Available (v2 is built into the app) | [`tiny-v2`](../../releases/tag/tiny-v2) (earlier: [`tiny-v1`](../../releases/tag/tiny-v1)) |
 | **Small** | 20 M | 20.6 MB | Available | [`small-v2`](../../releases/tag/small-v2) (earlier: [`small-v1`](../../releases/tag/small-v1)) |
 | **Medium** | 38 M | about 39 MB | Trained, not released yet | coming |
 | **Large** | 60 M | about 60 MB | Planned | coming |
@@ -17,7 +17,7 @@ handwriting is never uploaded.
 Larger models read more accurately but take longer on the phone. Each release holds the model file (`<name>.bin`) and
 its `SHA256SUMS`. The app only uses a file whose size and SHA-256 match the values pinned in that app version. So a
 model becomes selectable in the app only after it has been tested with it, whatever this repository serves.
-The app still has `tiny-v1` built in; `tiny-v2` is not used by the app yet.
+The app builds in `tiny-v2` from 2026-12-03 (`tiny-v1` before).
 
 ## How well they read
 
